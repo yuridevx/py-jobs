@@ -1,5 +1,5 @@
 """
-Jobs Plugin Loader for IDA Pro
+py_jobs - Hot-reloadable job system for IDA Pro
 
 Symlink or copy this file to your IDA plugins directory:
   - Windows: %APPDATA%/Hex-Rays/IDA Pro/plugins/
@@ -8,7 +8,7 @@ Symlink or copy this file to your IDA plugins directory:
 
 Usage:
     import sys
-    jobs = sys.modules['__plugins__pewo_types_loader']
+    jobs = sys.modules['__plugins__py_jobs']
 
     jobs.run_all()                        # Run all jobs
     jobs.run_job('imports')               # Run single job
@@ -42,5 +42,5 @@ set_jobs_dir = pewo.set_jobs_dir
 
 def PLUGIN_ENTRY():
     """Plugin entry point for IDA."""
-    from plugin.pewo_types import PLUGIN_ENTRY as _PLUGIN_ENTRY
+    from plugin.py_jobs import PLUGIN_ENTRY as _PLUGIN_ENTRY
     return _PLUGIN_ENTRY()

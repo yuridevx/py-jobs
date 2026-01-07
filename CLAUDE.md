@@ -1,26 +1,25 @@
-# Jobs Plugin for IDA Pro
+# py_jobs
 
-Hot-reloadable job system for IDA Pro 9+. Jobs are Python modules that extract data from IDA databases and produce JSON output. Jobs are automatically reloaded before each run.
+Hot-reloadable job system for IDA Pro 9+. Jobs are Python modules that extract data from IDA databases and produce JSON output.
 
 ## Installation
 
 ```powershell
-.\install.ps1            # Create symlink (requires admin or Developer Mode)
+.\install.ps1            # Create symlink
 .\install.ps1 -Uninstall # Remove
 ```
 
 ## Usage
 
-**Hotkey:** `Ctrl+Shift+J` - Run all jobs, save results.
+**Hotkey:** `Ctrl+Shift+J`
 
-**Settings:** Edit > Plugins > Jobs
+**Settings:** Edit > Plugins > py_jobs
 
-**Via MCP / Script:**
 ```python
 import sys
-jobs = sys.modules['__plugins__pewo_types_loader']
+jobs = sys.modules['__plugins__py_jobs']
 
-jobs.run_all()                        # Run all jobs, return dict
+jobs.run_all()                        # Run all jobs
 jobs.run_job('imports')               # Run single job
 jobs.get_jobs()                       # List job names
 jobs.run_and_save()                   # Run + save to file
@@ -50,24 +49,14 @@ Custom name: add a `name` attribute to the module, function, or class.
 ## Architecture
 
 ```
+py_jobs.py             # Loader (symlink to IDA plugins dir)
 plugin/
-├── pewo_types.py      # IDA plugin entry point (PLUGIN_ENTRY)
-├── core/
-│   ├── registry.py    # Job storage (JobRegistry, DynamicJob)
-│   ├── loader.py      # Module import/reload (JobLoader)
-│   ├── runner.py      # Job execution, JSON output (JobRunner)
-│   └── version.py     # Reload version counter (VersionTracker)
-├── api/
-│   └── public.py      # Public API singleton (PewoAPI, pewo)
-└── ui/
-    └── settings.py    # Settings dialog and persistence
-
-jobs/                  # User-defined jobs (auto-discovered *.py)
+├── py_jobs.py         # IDA plugin entry point
+├── core/              # Job loading, running, registry
+├── api/public.py      # Public API
+└── ui/settings.py     # Settings dialog
+jobs/                  # User-defined jobs (*.py)
 ```
-
-**Key flow:** Hotkey press → `PewoAPI.run_and_save()` → `JobLoader.reload_all()` → `JobRunner.run_all()` → save JSON
-
-**Reload mechanism:** Modules are removed from `sys.modules` and re-imported on each run, allowing code changes without IDA restart.
 
 ## IDAPython Skill
 

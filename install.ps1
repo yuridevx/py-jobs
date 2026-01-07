@@ -1,13 +1,12 @@
 <#
 .SYNOPSIS
-    Installs Jobs plugin for IDA Pro by creating a symbolic link.
+    Installs py_jobs plugin for IDA Pro.
 
 .DESCRIPTION
-    Creates a symbolic link from IDA's plugins directory to the loader file.
-    The plugin auto-detects its path from the symlink target.
+    Creates a symbolic link from IDA's plugins directory to py_jobs.py.
 
 .PARAMETER Uninstall
-    Remove the plugin link instead of installing.
+    Remove the plugin link.
 
 .EXAMPLE
     .\install.ps1
@@ -31,8 +30,8 @@ if ($scriptPath) {
     $pluginRoot = $PSScriptRoot
 }
 
-$loaderFile = Join-Path $pluginRoot "pewo_types_loader.py"
-$linkName = "pewo_types_loader.py"
+$loaderFile = Join-Path $pluginRoot "py_jobs.py"
+$linkName = "py_jobs.py"
 
 # Find IDA plugins directory
 $idaPluginsPaths = @(
