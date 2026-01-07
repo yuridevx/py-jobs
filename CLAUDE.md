@@ -20,20 +20,12 @@ Hot-reloadable job system for IDA Pro 9+. Jobs are Python modules that extract d
 import sys
 jobs = sys.modules['__plugins__pewo_types_loader']
 
-jobs.run_all()              # Run all jobs, return dict
-jobs.run_job('imports')     # Run single job
-jobs.get_jobs()             # List job names
-jobs.run_and_save()         # Run + save to file
-
-# Full API access
-jobs.pewo.output_path = "C:/out.json"
-jobs.pewo.jobs_dir = "C:/my_jobs"
-```
-
-**Direct import (if path configured):**
-```python
-from plugin.api import pewo
-pewo.run_all()
+jobs.run_all()                        # Run all jobs, return dict
+jobs.run_job('imports')               # Run single job
+jobs.get_jobs()                       # List job names
+jobs.run_and_save()                   # Run + save to file
+jobs.set_output_path('C:/out.json')   # Configure output
+jobs.set_jobs_dir('C:/my_jobs')       # Configure jobs dir
 ```
 
 ## Writing Jobs

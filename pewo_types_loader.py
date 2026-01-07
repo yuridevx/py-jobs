@@ -10,10 +10,11 @@ Usage:
     import sys
     jobs = sys.modules['__plugins__pewo_types_loader']
 
-    jobs.run_all()              # Run all jobs
-    jobs.run_job('imports')     # Run single job
-    jobs.get_jobs()             # List jobs
-    jobs.pewo.output_path       # Access full API
+    jobs.run_all()                        # Run all jobs
+    jobs.run_job('imports')               # Run single job
+    jobs.get_jobs()                       # List jobs
+    jobs.set_output_path('C:/out.json')   # Configure output
+    jobs.set_jobs_dir('C:/my_jobs')       # Configure jobs dir
 """
 import sys
 from pathlib import Path
@@ -35,6 +36,8 @@ run_job = pewo.run_job
 run_and_save = pewo.run_and_save
 get_jobs = pewo.get_jobs
 reload = pewo.reload
+set_output_path = pewo.set_output_path
+set_jobs_dir = pewo.set_jobs_dir
 
 
 def PLUGIN_ENTRY():

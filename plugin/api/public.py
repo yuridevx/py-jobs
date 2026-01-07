@@ -1,32 +1,15 @@
 """
-Public API for pewo-types plugin.
+Public API for jobs plugin.
 
 Usage:
     from plugin.api import pewo
 
-    # Configure paths
-    pewo.output_path = "C:/results/output.json"
-    pewo.jobs_dir = "C:/my_jobs"
-
-    # Get current settings
-    print(pewo.output_path)
-    print(pewo.jobs_dir)
-    print(pewo.hotkey)
-
-    # Get current reload version
-    print(pewo.version)
-
-    # Run all jobs (always reloads first)
-    results = pewo.run_all()
-
-    # Just reload without running
-    new_version = pewo.reload()
-
-    # Run and save results to configured path (always reloads first)
-    pewo.run_and_save()
-
-    # Run and save to custom path
-    pewo.run_and_save(Path("./output.json"))
+    pewo.run_all()                       # Run all jobs
+    pewo.run_job('imports')              # Run single job
+    pewo.get_jobs()                      # List job names
+    pewo.run_and_save()                  # Run + save to file
+    pewo.set_output_path('C:/out.json')  # Configure output
+    pewo.set_jobs_dir('C:/my_jobs')      # Configure jobs dir
 """
 from __future__ import annotations
 from pathlib import Path
@@ -62,43 +45,21 @@ class PewoAPI:
         """Current reload state version. Increments on each reload."""
         return self._version_tracker.version
 
-    @property
-    def output_path(self) -> Path:
-        """Get the output file path for results."""
-        return self._settings.output_path
-
-    @output_path.setter
-    def output_path(self, path: Path | str) -> None:
-        """
-        Set the output file path for results.
-
-        Args:
-            path: New output path (Path or string).
-        """
-        self._settings.output_path = Path(path) if isinstance(path, str) else path
+    def set_output_path(self, path: str) -> None:
+        """Set the output file path for results."""
+        self._settings.output_path = Path(path)
         self._settings.save()
 
-    @property
-    def jobs_dir(self) -> Path:
-        """Get the jobs directory path."""
-        return self._settings.jobs_dir
-
-    @jobs_dir.setter
-    def jobs_dir(self, path: Path | str) -> None:
-        """
-        Set the jobs directory path.
-
-        Args:
-            path: New jobs directory path (Path or string).
-        """
-        new_path = Path(path) if isinstance(path, str) else path
+    def set_jobs_dir(self, path: str) -> None:
+        """Set the jobs directory path."""
+        new_path = Path(path)
         self._settings.jobs_dir = new_path
         self._loader.jobs_dir = new_path
         self._settings.save()
 
     @property
     def hotkey(self) -> str:
-        """Get the current hotkey."""
+        """Current hotkey."""
         return self._settings.hotkey
 
     def reload(self) -> int:
