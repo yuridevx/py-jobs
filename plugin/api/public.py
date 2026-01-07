@@ -162,5 +162,38 @@ class PewoAPI:
         return len(self._registry)
 
 
-# Module-level singleton (initialized by plugin)
-pewo: PewoAPI | None = None
+def _create_api() -> PewoAPI:
+    """Create and initialize the API singleton."""
+    from ..core.registry import JobRegistry
+    from ..core.loader import JobLoader
+    from ..core.runner import JobRunner
+    from ..core.version import VersionTracker
+    from ..ui.settings import Settings
+    from ..utils.paths import ensure_jobs_dir
+
+    settings = Settings.load()
+    ensure_jobs_dir(settings.jobs_dir)
+
+    registry = JobRegistry()
+    version_tracker = VersionTracker()
+    loader = JobLoader(
+        jobs_dir=settings.jobs_dir,
+        registry=registry,
+        version_tracker=version_tracker
+    )
+    runner = JobRunner(registry)
+
+    api = PewoAPI(
+        registry=registry,
+        runner=runner,
+        loader=loader,
+        version_tracker=version_tracker,
+        settings=settings
+    )
+
+    loader.load_initial()
+    return api
+
+
+# Initialize immediately on import
+pewo: PewoAPI = _create_api()

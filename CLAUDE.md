@@ -1,40 +1,39 @@
-# CLAUDE.md
+# Jobs Plugin for IDA Pro
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project Overview
-
-IDA Pro 9+ plugin providing a hot-reloadable job system. Jobs are Python modules that extract data from IDA databases and produce JSON output. Jobs are automatically reloaded before each run, enabling rapid iteration without restarting IDA.
+Hot-reloadable job system for IDA Pro 9+. Jobs are Python modules that extract data from IDA databases and produce JSON output. Jobs are automatically reloaded before each run.
 
 ## Installation
 
 ```powershell
-# Install (requires admin or Developer Mode for symlink)
-.\install.ps1
-
-# Uninstall
-.\install.ps1 -Uninstall
+.\install.ps1            # Create symlink (requires admin or Developer Mode)
+.\install.ps1 -Uninstall # Remove
 ```
-
-The script creates a symlink from IDA's plugins directory to `pewo_types_loader.py`.
 
 ## Usage
 
-**Hotkey:** `Ctrl+Shift+J` - Reloads all jobs, runs them, saves JSON to configured output path.
+**Hotkey:** `Ctrl+Shift+J` - Run all jobs, save results.
 
-**Settings:** Edit > Plugins > Pewo Types
+**Settings:** Edit > Plugins > Jobs
 
-**Python API:**
+**Via MCP / Script:**
+```python
+import sys
+jobs = sys.modules['__plugins__pewo_types_loader']
+
+jobs.run_all()              # Run all jobs, return dict
+jobs.run_job('imports')     # Run single job
+jobs.get_jobs()             # List job names
+jobs.run_and_save()         # Run + save to file
+
+# Full API access
+jobs.pewo.output_path = "C:/out.json"
+jobs.pewo.jobs_dir = "C:/my_jobs"
+```
+
+**Direct import (if path configured):**
 ```python
 from plugin.api import pewo
-
-pewo.run_all()                    # Reload + run all jobs, return dict
-pewo.run_and_save()               # Reload + run + save to file
-pewo.run_job("function_stats")    # Run single job
-pewo.reload()                     # Just reload, no run
-pewo.get_jobs()                   # List job names
-pewo.output_path = "C:/out.json"  # Change output path
-pewo.jobs_dir = "C:/my_jobs"      # Change jobs directory
+pewo.run_all()
 ```
 
 ## Writing Jobs
@@ -77,44 +76,6 @@ jobs/                  # User-defined jobs (auto-discovered *.py)
 **Key flow:** Hotkey press → `PewoAPI.run_and_save()` → `JobLoader.reload_all()` → `JobRunner.run_all()` → save JSON
 
 **Reload mechanism:** Modules are removed from `sys.modules` and re-imported on each run, allowing code changes without IDA restart.
-
-## Loading via IDA MCP
-
-When testing the plugin through IDA Pro MCP tools (py_eval), use this pattern:
-
-```python
-import sys
-
-# Access the loader and initialize plugin
-loader = sys.modules['__plugins__pewo_types_loader']
-plugin = loader.PLUGIN_ENTRY()
-plugin.init()
-
-# Access the API
-api = sys.modules['plugin.api.public']
-pewo = api.pewo
-pewo.get_jobs()   # ['function_stats', 'imports', 'strings']
-pewo.run_all()    # Run all jobs
-```
-
-**Hot-reload after code changes:**
-```python
-import ida_idaapi
-import sys
-
-# Reload all modules
-ida_idaapi.require("plugin.core.registry")
-ida_idaapi.require("plugin.core.loader")
-ida_idaapi.require("plugin.core.runner")
-ida_idaapi.require("plugin.core.version")
-ida_idaapi.require("plugin.api.public")
-ida_idaapi.require("plugin.pewo_types")
-
-# Reinitialize
-loader = sys.modules['__plugins__pewo_types_loader']
-plugin = loader.PLUGIN_ENTRY()
-plugin.init()
-```
 
 ## IDAPython Skill
 

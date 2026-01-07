@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Installs Pewo Types plugin for IDA Pro by creating a symbolic link.
+    Installs Jobs plugin for IDA Pro by creating a symbolic link.
 
 .DESCRIPTION
-    This script creates a symbolic link from IDA's plugins directory to the
-    pewo_types_loader.py file. Supports being run from a linked location.
+    Creates a symbolic link from IDA's plugins directory to the loader file.
+    The plugin auto-detects its path from the symlink target.
 
 .PARAMETER Uninstall
     Remove the plugin link instead of installing.
@@ -79,11 +79,6 @@ if ($Uninstall) {
         Write-Host "Error: Loader file not found: $loaderFile" -ForegroundColor Red
         exit 1
     }
-
-    # Update the PLUGIN_PATH in loader to point to actual location
-    $loaderContent = Get-Content $loaderFile -Raw
-    $updatedContent = $loaderContent -replace 'PLUGIN_PATH = Path\(r"[^"]*"\)', "PLUGIN_PATH = Path(r`"$pluginRoot`")"
-    Set-Content $loaderFile -Value $updatedContent -NoNewline
 
     # Remove existing link/file if present
     if (Test-Path $linkPath) {

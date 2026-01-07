@@ -1,82 +1,32 @@
-# Pewo Types - IDA MCP Usage
+# Jobs Plugin - MCP Usage
 
-Use this command to interact with the Pewo Types plugin through IDA Pro MCP.
-
-## Initialize Plugin
-
-First, initialize the plugin if not already done:
+Access the plugin via the loader module:
 
 ```python
 import sys
+jobs = sys.modules['__plugins__pewo_types_loader']
 
-loader = sys.modules['__plugins__pewo_types_loader']
-plugin = loader.PLUGIN_ENTRY()
-plugin.init()
+jobs.run_all()              # Run all jobs, return dict
+jobs.run_job('imports')     # Run single job
+jobs.get_jobs()             # List job names
+jobs.run_and_save()         # Run + save to configured path
 
-api = sys.modules['plugin.api.public']
-pewo = api.pewo
+# Full API
+jobs.pewo.output_path       # Get/set output path
+jobs.pewo.jobs_dir          # Get/set jobs directory
+jobs.pewo.hotkey            # Get current hotkey
 ```
 
-## Available Operations
+## Available Jobs
 
-### List Jobs
-```python
-pewo.get_jobs()  # Returns: ['function_stats', 'imports', 'strings']
-```
-
-### Run All Jobs
-```python
-results = pewo.run_all()  # Returns dict with all job results
-```
-
-### Run Single Job
-```python
-result = pewo.run_job("function_stats")
-```
-
-### Run and Save to File
-```python
-output_path = pewo.run_and_save()  # Saves JSON to configured path
-```
-
-### Hot-Reload After Code Changes
-```python
-import ida_idaapi
-
-ida_idaapi.require("plugin.core.registry")
-ida_idaapi.require("plugin.core.loader")
-ida_idaapi.require("plugin.core.runner")
-ida_idaapi.require("plugin.core.version")
-ida_idaapi.require("plugin.api.public")
-ida_idaapi.require("plugin.pewo_types")
-
-# Reinitialize
-loader = sys.modules['__plugins__pewo_types_loader']
-plugin = loader.PLUGIN_ENTRY()
-plugin.init()
-```
-
-## Job Output Examples
-
-### function_stats
-- total_functions, named_functions, auto_named_functions
-- library_functions, thunk_functions
-
-### imports
-- total_modules, total_imports
-- imports_by_module (with function lists per DLL)
-
-### strings
-- total_strings, ascii_count, wide_count
-- interesting_strings, sample_ascii, sample_wide
+- **function_stats**: Function counts (total, named, library, thunks)
+- **imports**: Import analysis by module
+- **strings**: String statistics
 
 ## Instructions
 
-When the user asks to run pewo jobs or interact with the plugin:
-
-1. Use `mcp__ida-pro-mcp__py_eval` to execute Python code in IDA
-2. Initialize the plugin if `pewo` is None
-3. Run the requested operation
-4. Display results in a readable format
-
-Always check if the plugin is initialized before running operations.
+When user asks to run jobs:
+1. Use `mcp__ida-pro-mcp__py_eval` to execute Python
+2. Access via `sys.modules['__plugins__pewo_types_loader']`
+3. Call the appropriate function
+4. Display results
